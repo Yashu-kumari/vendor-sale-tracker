@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Vendor Sale Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h2>🛍️ Vendor Sale Tracker</h2>
+        </div>
+        <div class="nav-links">
+            <a href="home.html" class="nav-link active">Home</a>
+            <a href="dashboard.html" class="nav-link">Dashboard</a>
+            <a href="vendors.html" class="nav-link">Vendors</a>
+            <a href="analytics.html" class="nav-link">Analytics</a>
+            <a href="about.html" class="nav-link">About</a>
+            <a href="contact.html" class="nav-link">Contact</a>
+            <select id="languageSelect" class="language-select">
+                <option value="en">🇺🇸 English</option>
+                <option value="es">🇪🇸 Español</option>
+                <option value="fr">🇫🇷 Français</option>
+                <option value="de">🇩🇪 Deutsch</option>
+                <option value="hi">🇮🇳 हिंदी</option>
+                <option value="ta">🇮🇳 தமிழ்</option>
+                <option value="te">🇮🇳 తెలుగు</option>
+            </select>
+            <button id="logoutBtn" class="btn-secondary">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <header>
+            <h1 data-translate="welcome_header">Welcome to Your Sales Dashboard</h1>
+            <p data-translate="welcome_subtitle">Track, manage, and analyze your vendor sales with ease</p>
+            <div class="hero-buttons">
+                <a href="dashboard.html" class="btn-primary" data-translate="go_dashboard">Go to Dashboard</a>
+                <a href="about.html" class="btn-secondary" data-translate="learn_more">Learn More</a>
+            </div>
+        </header>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3 data-translate="realtime_analytics">Real-time Analytics</h3>
+                <p data-translate="realtime_desc">Get instant insights into your sales performance with live statistics and charts</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">👥</div>
+                <h3 data-translate="vendor_management">Vendor Management</h3>
+                <p data-translate="vendor_desc">Track multiple vendors and their performance in one centralized location</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">💰</div>
+                <h3 data-translate="sales_tracking">Sales Tracking</h3>
+                <p data-translate="sales_desc">Monitor your revenue, quantities sold, and profit margins effortlessly</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3 data-translate="mobile_friendly">Mobile Friendly</h3>
+                <p data-translate="mobile_desc">Access your sales data anywhere, anytime with our responsive design</p>
+            </div>
+        </div>
+
+        <div class="quick-stats">
+            <h2 data-translate="quick_overview">Quick Overview</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3 data-translate="total_sales">Total Sales</h3>
+                    <p class="stat-value" id="homeTotalSales">$0.00</p>
+                </div>
+                <div class="stat-card">
+                    <h3 data-translate="active_vendors">Active Vendors</h3>
+                    <p class="stat-value" id="homeActiveVendors">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3 data-translate="items_sold">Items Sold</h3>
+                    <p class="stat-value" id="homeItemsSold">0</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="currency.js"></script>
+    <script src="translations.js"></script>
+    <script>
+        // Load quick stats
+        function loadQuickStats() {
+            const sales = JSON.parse(localStorage.getItem('vendorSales') || '[]');
+            const totalSales = sales.reduce((sum, sale) => sum + sale.total, 0);
+            const totalItems = sales.reduce((sum, sale) => sum + sale.quantity, 0);
+            const vendors = [...new Set(sales.map(sale => sale.vendor))];
+
+            document.getElementById('homeTotalSales').textContent = `${window.currencyConverter ? window.currencyConverter.formatCurrency(totalSales) : '$' + totalSales.toFixed(2)}`;
+            document.getElementById('homeActiveVendors').textContent = vendors.length;
+            document.getElementById('homeItemsSold').textContent = totalItems;
+        }
+
+        loadQuickStats();
+    </script>
+</body>
+</html>

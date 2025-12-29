@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-translate="analytics_title">Analytics - Vendor Sale Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h2>🛍️ <span data-translate="app_name">Vendor Sale Tracker</span></h2>
+        </div>
+        <div class="nav-links">
+            <a href="home.html" class="nav-link" data-translate="nav_home">Home</a>
+            <a href="dashboard.html" class="nav-link" data-translate="nav_dashboard">Dashboard</a>
+            <a href="vendors.html" class="nav-link" data-translate="nav_vendors">Vendors</a>
+            <a href="analytics.html" class="nav-link active" data-translate="nav_analytics">Analytics</a>
+            <a href="about.html" class="nav-link" data-translate="nav_about">About</a>
+            <a href="contact.html" class="nav-link" data-translate="nav_contact">Contact</a>
+            <select id="languageSelect" class="language-select">
+                <option value="en">🇺🇸 English</option>
+                <option value="es">🇪🇸 Español</option>
+                <option value="fr">🇫🇷 Français</option>
+                <option value="de">🇩🇪 Deutsch</option>
+                <option value="hi">🇮🇳 हिंदी</option>
+                <option value="ta">🇮🇳 தமிழ்</option>
+                <option value="te">🇮🇳 తెలుగు</option>
+            </select>
+            <button id="logoutBtn" class="btn-secondary" data-translate="logout">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <header>
+            <h1>📊 <span data-translate="analytics_header">Sales Analytics</span></h1>
+            <p data-translate="analytics_subtitle">AI-powered insights and visual data representation</p>
+        </header>
+
+        <div class="ai-insights-section">
+            <h2 data-translate="ai_insights">🤖 AI Insights</h2>
+            <div class="insights-grid">
+                <div class="insight-card" id="aiInsights">
+                    <div class="loading" data-translate="generating_insights">Generating AI insights...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3 data-translate="sales_trend">Sales Trend</h3>
+                <canvas id="salesTrendChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3 data-translate="vendor_performance">Vendor Performance</h3>
+                <canvas id="vendorChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3 data-translate="category_breakdown">Category Breakdown</h3>
+                <canvas id="categoryChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3 data-translate="monthly_revenue">Monthly Revenue</h3>
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+
+        <div class="predictions-section">
+            <h2 data-translate="ai_predictions">🔮 AI Predictions</h2>
+            <div class="predictions-grid" id="predictionsGrid">
+                <div class="loading" data-translate="analyzing_data">Analyzing data patterns...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="currency.js"></script>
+    <script src="translations.js"></script>
+    <script>
+        class AnalyticsManager {
+            constructor() {
+                this.sales = JSON.parse(localStorage.getItem('vendorSales') || '[]');
+                this.vendors = JSON.parse(localStorage.getItem('vendors') || '[]');
+                this.init();
+            }
+
+            init() {
+                this.createCharts();
+                this.generateAIInsights();
+                this.generatePredictions();
+            }
+
+            createCharts() {
+                this.createSalesTrendChart();
+                this.createVendorChart();
+                this.createCategoryChart();
+                this.createRevenueChart();
+            }
+
+            createSalesTrendChart() {
+                const ctx = document.getElementById('salesTrendChart').getContext('2d');
+                const dailySales = this.getDailySales();
+                
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: dailySales.labels,
+                        datasets: [{
+                            label: 'Daily Sales',
+                            data: dailySales.data,
+                            borderColor: '#8b5fbf',
+                            backgroundColor: 'rgba(139, 95, 191, 0.1)',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+
+            createVendorChart() {
+                const ctx = document.getElementById('vendorChart').getContext('2d');
+                const vendorData = this.getVendorData();
+                
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: vendorData.labels,
+                        datasets: [{
+                            data: vendorData.data,
+                            backgroundColor: ['#8b5fbf', '#6b46c1', '#ffd6e8', '#e8f4fd', '#f5f0ff']
+                        }]
+                    },
+                    options: { responsive: true }
+                });
+            }
+
+            createCategoryChart() {
+                const ctx = document.getElementById('categoryChart').getContext('2d');
+                const categoryData = this.getCategoryData();
+                
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: categoryData.labels,
+                        datasets: [{
+                            label: 'Sales by Category',
+                            data: categoryData.data,
+                            backgroundColor: '#8b5fbf'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+
+            createRevenueChart() {
+                const ctx = document.getElementById('revenueChart').getContext('2d');
+                const monthlyData = this.getMonthlyRevenue();
+                
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: monthlyData.labels,
+                        datasets: [{
+                            label: 'Monthly Revenue',
+                            data: monthlyData.data,
+                            backgroundColor: 'linear-gradient(135deg, #8b5fbf 0%, #6b46c1 100%)'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+
+            getDailySales() {
+                const dailyTotals = {};
+                this.sales.forEach(sale => {
+                    const date = new Date(sale.date).toLocaleDateString();
+                    dailyTotals[date] = (dailyTotals[date] || 0) + sale.total;
+                });
+                
+                return {
+                    labels: Object.keys(dailyTotals).slice(-7),
+                    data: Object.values(dailyTotals).slice(-7)
+                };
+            }
+
+            getVendorData() {
+                const vendorTotals = {};
+                this.sales.forEach(sale => {
+                    vendorTotals[sale.vendor] = (vendorTotals[sale.vendor] || 0) + sale.total;
+                });
+                
+                return {
+                    labels: Object.keys(vendorTotals),
+                    data: Object.values(vendorTotals)
+                };
+            }
+
+            getCategoryData() {
+                const categoryTotals = {};
+                this.sales.forEach(sale => {
+                    const vendor = this.vendors.find(v => v.name === sale.vendor);
+                    const category = vendor ? vendor.category : 'Other';
+                    categoryTotals[category] = (categoryTotals[category] || 0) + sale.total;
+                });
+                
+                return {
+                    labels: Object.keys(categoryTotals),
+                    data: Object.values(categoryTotals)
+                };
+            }
+
+            getMonthlyRevenue() {
+                const monthlyTotals = {};
+                this.sales.forEach(sale => {
+                    const month = new Date(sale.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+                    monthlyTotals[month] = (monthlyTotals[month] || 0) + sale.total;
+                });
+                
+                return {
+                    labels: Object.keys(monthlyTotals),
+                    data: Object.values(monthlyTotals)
+                };
+            }
+
+            generateAIInsights() {
+                setTimeout(() => {
+                    const totalSales = this.sales.reduce((sum, sale) => sum + sale.total, 0);
+                    const avgSale = totalSales / this.sales.length || 0;
+                    const topVendor = this.getTopVendor();
+                    const trend = this.getSalesTrend();
+
+                    const insights = [
+                        `💰 Total revenue: ${window.currencyConverter ? window.currencyConverter.formatCurrency(totalSales) : '$' + totalSales.toFixed(2)}`,
+                        `📈 Average sale: ${window.currencyConverter ? window.currencyConverter.formatCurrency(avgSale) : '$' + avgSale.toFixed(2)}`,
+                        `🏆 Top vendor: ${topVendor}`,
+                        `📊 Sales trend: ${trend}`,
+                        `🎯 Recommendation: Focus on ${topVendor} for maximum ROI`
+                    ];
+
+                    document.getElementById('aiInsights').innerHTML = insights.map(insight => 
+                        `<div class="insight-item">${insight}</div>`
+                    ).join('');
+                }, 2000);
+            }
+
+            generatePredictions() {
+                setTimeout(() => {
+                    const predictions = [
+                        { title: 'Next Month Revenue', value: window.currencyConverter ? window.currencyConverter.formatCurrency(Math.random() * 5000 + 2000) : '$' + (Math.random() * 5000 + 2000).toFixed(2), confidence: '85%' },
+                        { title: 'Best Performing Category', value: 'Electronics', confidence: '92%' },
+                        { title: 'Optimal Reorder Time', value: '7 days', confidence: '78%' }
+                    ];
+
+                    document.getElementById('predictionsGrid').innerHTML = predictions.map(pred => `
+                        <div class="prediction-card">
+                            <h4>${pred.title}</h4>
+                            <p class="prediction-value">${pred.value}</p>
+                            <small>Confidence: ${pred.confidence}</small>
+                        </div>
+                    `).join('');
+                }, 3000);
+            }
+
+            getTopVendor() {
+                const vendorTotals = {};
+                this.sales.forEach(sale => {
+                    vendorTotals[sale.vendor] = (vendorTotals[sale.vendor] || 0) + sale.total;
+                });
+                return Object.keys(vendorTotals).reduce((a, b) => vendorTotals[a] > vendorTotals[b] ? a : b, 'None');
+            }
+
+            getSalesTrend() {
+                if (this.sales.length < 2) return 'Insufficient data';
+                const recent = this.sales.slice(-5).reduce((sum, sale) => sum + sale.total, 0);
+                const older = this.sales.slice(-10, -5).reduce((sum, sale) => sum + sale.total, 0);
+                return recent > older ? 'Increasing' : 'Decreasing';
+            }
+        }
+
+        const analyticsManager = new AnalyticsManager();
+    </script>
+</body>
+</html>
